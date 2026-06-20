@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PH31017/PH41005 — Optics & Photonics Flashcards</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg:        #0e1117;
+    --bg2:       #161b25;
+    --bg3:       #1e2535;
+    --border:    #2a3347;
+    --text:      #e8ecf4;
+    --text2:     #8b95aa;
+    --text3:     #5a6277;
+    --green:     #4ade80;
+    --red:       #f87171;
+    --mono:      'JetBrains Mono', monospace;
+    --sans:      'Inter', sans-serif;
+    --radius:    12px;
+    --radius-sm: 7px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── header ── */
+  header {
+    width: 100%;
+    max-width: 780px;
+    padding: 2rem 1.5rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  header h1 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+  header p {
+    font-size: 0.78rem;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  /* ── filter strip ── */
+  .filter-strip {
+    width: 100%;
+    max-width: 780px;
+    padding: 1.25rem 1.5rem 0.75rem;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { border-color: #3d4e6a; color: var(--text); }
+  .filter-btn.active {
+    background: var(--bg3);
+    color: var(--text);
+    border-color: #3d4e6a;
+  }
+
+  /* ── main card area ── */
+  main {
+    width: 100%;
+    max-width: 780px;
+    padding: 0 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  /* ── progress bar ── */
+  .progress-wrap {
+    width: 100%;
+    height: 3px;
+    background: var(--bg3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #6366f1, #818cf8);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  /* ── card ── */
+  .card-wrap {
+    perspective: 1200px;
+    width: 100%;
+    height: 300px;
+    cursor: pointer;
+  }
+  .card {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(0.4,0,0.2,1);
+  }
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 2.5rem;
+    gap: 1rem;
+  }
+  .card-front { background: var(--bg2); }
+  .card-back  { background: var(--bg3); transform: rotateY(180deg); }
+
+  .topic-pill {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 11px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .src-tag {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text3);
+    position: absolute;
+    bottom: 1rem;
+    right: 1.25rem;
+  }
+  .q-text {
+    font-size: 1.1rem;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .a-text {
+    font-size: 0.9rem;
+    text-align: center;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .math-block {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 6px 16px;
+    border-radius: var(--radius-sm);
+    color: #a5b4fc;
+    margin-top: 0.25rem;
+  }
+
+  .flip-hint {
+    font-size: 0.72rem;
+    color: var(--text3);
+    font-family: var(--mono);
+    text-align: center;
+  }
+
+  /* ── result buttons ── */
+  .result-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+  .btn-again, .btn-got {
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 7px 24px;
+    border-radius: var(--radius-sm);
+    border: 1px solid;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    background: transparent;
+  }
+  .btn-again { color: var(--red);   border-color: #7f1d1d; }
+  .btn-got   { color: var(--green); border-color: #14532d; }
+  .btn-again:hover { background: #7f1d1d22; }
+  .btn-got:hover   { background: #14532d22; }
+
+  /* ── nav row ── */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .nav-btn {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text2);
+    width: 36px; height: 36px;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: var(--bg3); color: var(--text); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .progress-text {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text2);
+    min-width: 64px;
+    text-align: center;
+  }
+  .shuffle-btn {
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    margin-left: 4px;
+    transition: all 0.15s;
+  }
+  .shuffle-btn:hover { background: var(--bg3); color: var(--text); }
+
+  /* ── score strip ── */
+  .score-strip {
+    display: flex;
+    gap: 20px;
+    font-size: 0.75rem;
+    font-family: var(--mono);
+    color: var(--text3);
+    padding-bottom: 2rem;
+  }
+  .score-green { color: var(--green); }
+  .score-red   { color: var(--red); }
+
+  /* ── responsive ── */
+  @media (max-width: 520px) {
+    .card-wrap  { height: 340px; }
+    .card-face  { padding: 1.5rem 1.25rem; }
+    .q-text     { font-size: 0.95rem; }
+    .a-text     { font-size: 0.82rem; }
+    header h1   { font-size: 0.95rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card { transition: none; }
+    .progress-bar { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>PH31017 / PH41005 — Optics &amp; Photonics</h1>
+  <p>University of Dundee · flashcard deck · past paper + mock exam</p>
+</header>
+
+<div class="filter-strip" id="filters"></div>
+
+<main>
+  <div class="progress-wrap" style="width:100%">
+    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+  </div>
+
+  <div class="card-wrap" id="cardWrap" onclick="flipCard()">
+    <div class="card" id="card">
+      <div class="card-face card-front">
+        <span class="topic-pill" id="frontPill"></span>
+        <p class="q-text" id="qText"></p>
+        <span class="src-tag" id="srcTag"></span>
+      </div>
+      <div class="card-face card-back">
+        <span class="topic-pill" id="backPill"></span>
+        <div id="aContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="flip-hint" id="flipHint">click to reveal answer</p>
+
+  <div class="result-row" id="resultRow" style="display:none">
+    <button class="btn-again" onclick="markCard(false)">✗ again</button>
+    <button class="btn-got"   onclick="markCard(true)">✓ got it</button>
+  </div>
+
+  <div class="nav-row">
+    <button class="nav-btn" id="prevBtn" onclick="prevCard()">←</button>
+    <span class="progress-text" id="progText"></span>
+    <button class="nav-btn" id="nextBtn" onclick="nextCard()">→</button>
+    <button class="shuffle-btn" onclick="shuffleCards()">⟳ shuffle</button>
+  </div>
+
+  <div class="score-strip">
+    <span class="score-green" id="gotCount">✓ 0 got it</span>
+    <span class="score-red"   id="againCount">✗ 0 again</span>
+    <span id="totalCount"></span>
+  </div>
+</main>
+
+<script>
+const CARDS = [
+  /* ── FERMAT'S PRINCIPLE ── */
+  { topic:"Fermat's Principle", src:"past paper", color:"#9FE1CB", tc:"#063a30",
+    q:"State Fermat's Principle.",
+    a:"Light travels between two points along the path that takes <em>stationary</em> (usually minimum) time compared to neighbouring paths.", math:null },
+  { topic:"Fermat's Principle", src:"past paper", color:"#9FE1CB", tc:"#063a30",
+    q:"What shape reflector focuses a flashlamp onto a parallel laser rod, and why?",
+    a:"An <strong>ellipse</strong> (elliptical cylinder), with the lamp at one focus and the rod at the other. All points on an ellipse have equal sum-of-distances to both foci — so all path lengths are equal, satisfying Fermat's principle.", math:null },
+
+  /* ── MATRIX METHODS ── */
+  { topic:"Matrix Methods", src:"both", color:"#B5D4F4", tc:"#0a3560",
+    q:"What two numbers describe a paraxial ray at any point?",
+    a:"Height <em>y</em> (distance above the optical axis) and angle <em>θ</em> to the optical axis.", math:"( y, θ )ᵀ" },
+  { topic:"Matrix Methods", src:"both", color:"#B5D4F4", tc:"#0a3560",
+    q:"Write the free-space propagation matrix for distance L.",
+    a:"Angle is unchanged; height increases by L·θ.", math:"T(L) = [ [1, L], [0, 1] ]" },
+  { topic:"Matrix Methods", src:"both", color:"#B5D4F4", tc:"#0a3560",
+    q:"Write the thin lens matrix for focal length f.",
+    a:"Height unchanged (thin lens). A ray at height y is deflected toward the axis by y/f.", math:"L(f) = [ [1, 0], [−1/f, 1] ]" },
+  { topic:"Matrix Methods", src:"both", color:"#B5D4F4", tc:"#0a3560",
+    q:"In what order do you multiply ABCD matrices for a multi-element system?",
+    a:"Right to left — the first element the ray encounters goes on the right.", math:"M = Mₙ · … · M₂ · M₁" },
+  { topic:"Matrix Methods", src:"both", color:"#B5D4F4", tc:"#0a3560",
+    q:"What does each element of the ABCD matrix represent?",
+    a:"<strong>A</strong> = transverse magnification · <strong>B</strong> = 0 means conjugate (image) planes · <strong>C</strong> = system power (−1/f_eff) · <strong>D</strong> = angular magnification", math:null },
+  { topic:"Matrix Methods", src:"both", color:"#B5D4F4", tc:"#0a3560",
+    q:"What is the key error-check for any ray transfer matrix?",
+    a:"The determinant must equal 1 for propagation through a uniform medium.", math:"det(M) = AD − BC = 1" },
+  { topic:"Matrix Methods", src:"both", color:"#B5D4F4", tc:"#0a3560",
+    q:"When does B = 0, and what does it mean physically?",
+    a:"B = 0 when the input and output planes are <em>conjugate planes</em> — every ray from one object point converges to a single image point regardless of launch angle. This is the imaging condition.", math:null },
+  { topic:"Matrix Methods", src:"past paper", color:"#B5D4F4", tc:"#0a3560",
+    q:"What is the magnification of an infinity-corrected microscope (objective f_obj, tube lens f_tube)?",
+    a:"The M₁₁ element gives transverse magnification. The negative sign indicates an inverted image.", math:"m = −f_tube / f_obj" },
+  { topic:"Matrix Methods", src:"past paper", color:"#B5D4F4", tc:"#0a3560",
+    q:"A small black mark is on the objective lens. What effect does it have on the image?",
+    a:"No part of the image disappears — every object point sends rays through the whole lens. The mark blocks some rays from every point, so the image is slightly <em>dimmer</em> with marginally reduced contrast. The image remains complete.", math:null },
+  { topic:"Matrix Methods", src:"mock", color:"#B5D4F4", tc:"#0a3560",
+    q:"Is the image formed by a microscope eyepiece real or virtual?",
+    a:"<strong>Virtual.</strong> The eyepiece acts as a magnifier. It produces a virtual image at or near infinity (or at the near point ~25 cm) for comfortable viewing by the eye.", math:null },
+  { topic:"Matrix Methods", src:"mock", color:"#B5D4F4", tc:"#0a3560",
+    q:"How does an infinity-corrected microscope differ from a fixed-tube-length design?",
+    a:"Fixed-tube-length: objective forms a real intermediate image; an eyepiece magnifies it. Infinity-corrected: objective collimates the light into an 'infinity space'; a separate tube lens then forms the image. This allows optical components (filters, polarisers) to be inserted without affecting focus.", math:null },
+  { topic:"Matrix Methods", src:"mock", color:"#B5D4F4", tc:"#0a3560",
+    q:"If a microscope eyepiece has magnification mₑ and the objective is ×100, what is total magnification?",
+    a:"Total magnification = objective magnification × eyepiece magnification.", math:"M_total = 100 × mₑ" },
+
+  /* ── LASER STATES ── */
+  { topic:"Laser states", src:"past paper", color:"#CECBF6", tc:"#2d2880",
+    q:"In what operating state is a CW laser?",
+    a:"Steady-state <strong>equilibrium</strong>: gain = loss at all times. Population inversion is held at threshold and output power is constant.", math:null },
+  { topic:"Laser states", src:"past paper", color:"#CECBF6", tc:"#2d2880",
+    q:"In what operating state is a Q-switched laser?",
+    a:"A <strong>dynamic, non-equilibrium</strong> state. High losses prevent lasing while inversion builds far above threshold. When the Q-switch opens, gain >> loss briefly, producing a giant pulse.", math:null },
+  { topic:"Laser states", src:"past paper", color:"#CECBF6", tc:"#2d2880",
+    q:"In what operating state is a cavity-dumped laser?",
+    a:"<strong>Dynamic.</strong> Intracavity field builds with output coupler blocked (gain ≈ loss). Stored energy is then rapidly dumped via an AO/EO switch — transiently far from equilibrium during the dump.", math:null },
+  { topic:"Laser states", src:"past paper", color:"#CECBF6", tc:"#2d2880",
+    q:"In what operating state is a mode-locked laser?",
+    a:"A <strong>dynamic periodic state.</strong> Mean gain ≈ mean loss over many round trips, but instantaneously the gain saturates at the pulse peak and recovers between pulses.", math:null },
+
+  /* ── LASER PRINCIPLES ── */
+  { topic:"Laser principles", src:"mock", color:"#c4eafc", tc:"#09445e",
+    q:"What are the key elements of a 3-level laser energy diagram?",
+    a:"Ground state (1) → pump band (3) → fast non-radiative decay → upper laser level (2) → laser transition back to ground state. Elements: pump transition, fast decay, laser transition.", math:null },
+  { topic:"Laser principles", src:"mock", color:"#c4eafc", tc:"#09445e",
+    q:"Why is a 3-level laser harder to operate than a 4-level laser?",
+    a:"In a 3-level system the lower laser level <em>is</em> the ground state — heavily populated at thermal equilibrium. You must pump more than half all atoms out before any inversion occurs, requiring a much higher pump threshold. In a 4-level system the lower laser level sits above the ground state and rapidly empties via fast decay, making inversion easy to achieve.", math:null },
+
+  /* ── LINE BROADENING ── */
+  { topic:"Line broadening", src:"mock", color:"#fde8b4", tc:"#5c3a00",
+    q:"What is the difference between homogeneous and inhomogeneous broadening?",
+    a:"<strong>Homogeneous:</strong> every atom has the same Lorentzian lineshape (lifetime/pressure broadening) — saturating one frequency saturates all. <strong>Inhomogeneous:</strong> different atoms have different centre frequencies (Doppler, crystal-field variation) — gives a Gaussian envelope; saturating one frequency leaves others untouched (spectral hole burning).", math:null },
+  { topic:"Line broadening", src:"mock", color:"#fde8b4", tc:"#5c3a00",
+    q:"Is a HeNe laser homogeneously or inhomogeneously broadened? Why?",
+    a:"<strong>Inhomogeneously</strong> broadened — primarily by the Doppler effect. Gas atoms move at different velocities, so each atom sees a different Doppler-shifted frequency, contributing to a different part of the gain curve.", math:null },
+  { topic:"Line broadening", src:"mock", color:"#fde8b4", tc:"#5c3a00",
+    q:"Does inhomogeneous broadening affect whether a laser runs single-mode?",
+    a:"Yes — different longitudinal modes interact with <em>different</em> velocity classes of atoms. Modes don't compete strongly for the same gain, so <strong>multiple longitudinal modes</strong> can oscillate simultaneously. In a homogeneously broadened laser, gain saturation suppresses all but the strongest mode.", math:null },
+
+  /* ── Q-SWITCHING ── */
+  { topic:"Q-switching", src:"past paper", color:"#F5C4B3", tc:"#5a1a06",
+    q:"Describe the Q-switching mechanism step by step.",
+    a:"1. Q-switch closed → high loss, no lasing → inversion builds above threshold. 2. Q-switch opens → loss drops → gain >> loss. 3. Stimulated emission depletes inversion → giant short pulse. 4. Falls below threshold; cycle repeats.", math:null },
+  { topic:"Q-switching", src:"past paper", color:"#F5C4B3", tc:"#5a1a06",
+    q:"What factors influence Q-switched pulse duration?",
+    a:"Cavity round-trip time (length), gain at switch-open, output coupler reflectivity, gain medium cross-section. Shorter cavity + higher inversion + lower OC reflectivity → shorter pulse.", math:null },
+  { topic:"Q-switching", src:"past paper", color:"#F5C4B3", tc:"#5a1a06",
+    q:"Give typical values for Q-switched pulse duration and repetition rate.",
+    a:"Pulse duration: <strong>~5–20 ns.</strong> Repetition rate: <strong>~1 Hz to ~100 kHz</strong> (commonly 10–50 Hz for high-energy systems).", math:null },
+  { topic:"Q-switching", src:"past paper", color:"#F5C4B3", tc:"#5a1a06",
+    q:"Label the 5 elements of a Q-switched Nd:YAG cavity (A–E).",
+    a:"A = HR mirror (100%) · B = Nd:YAG gain medium · C = Q-switch (EO or AO modulator) · D = Output coupler (partial reflector) · E = Output beam", math:null },
+
+  /* ── TRANSVERSE MODES ── */
+  { topic:"Transverse modes", src:"both", color:"#FAC775", tc:"#4a2800",
+    q:"What transverse mode does a Nd:YAG laser most likely operate in, and why?",
+    a:"<strong>TEM₀₀ (Gaussian).</strong> Lowest-loss transverse mode — smallest beam waist, lowest diffraction loss at apertures, best beam quality (M² = 1).", math:null },
+  { topic:"Transverse modes", src:"mock", color:"#FAC775", tc:"#4a2800",
+    q:"What does 'astigmatic' output mean for a laser beam, and what causes it?",
+    a:"An astigmatic beam has different divergences (or waist positions) in the two transverse axes. Common cause: asymmetric gain media (e.g. diode laser junctions) or Brewster-plate elements tilted in one plane only.", math:null },
+  { topic:"Transverse modes", src:"both", color:"#FAC775", tc:"#4a2800",
+    q:"Why do higher-order transverse modes suffer more loss in a laser cavity?",
+    a:"They have greater spatial extent — they spread further from the axis and suffer more diffraction loss at cavity apertures (crystal end faces, mirror edges) than TEM₀₀.", math:null },
+
+  /* ── MODE LOCKING ── */
+  { topic:"Mode locking", src:"past paper", color:"#C0DD97", tc:"#1e4007",
+    q:"Write the time-bandwidth product for a transform-limited Gaussian pulse.",
+    a:"Pulse duration Δt and spectral bandwidth Δν are Fourier conjugates — both cannot be made arbitrarily small.", math:"Δt · Δν ≈ 0.44" },
+  { topic:"Mode locking", src:"past paper", color:"#C0DD97", tc:"#1e4007",
+    q:"How do you convert spectral bandwidth Δλ to frequency bandwidth Δν?",
+    a:"Differentiate c = λν at centre wavelength λ.", math:"Δν = c · Δλ / λ²" },
+  { topic:"Mode locking", src:"past paper", color:"#C0DD97", tc:"#1e4007",
+    q:"Nd:YAG spans ~1020–1110 nm. What is the shortest transform-limited mode-locked pulse?",
+    a:"Δλ ≈ 90 nm, λ = 1064 nm → Δν ≈ 2.4×10¹³ Hz → Δt_min ≈ 18 fs. In practice a standard Nd:YAG cavity lases over ~0.5–1 nm, giving ~5–10 ps pulses.", math:"Δt_min ≈ 18 fs" },
+
+  /* ── NLO ── */
+  { topic:"NLO", src:"both", color:"#F4C0D1", tc:"#5e1530",
+    q:"How does nonlinear optics relate to the superposition principle?",
+    a:"Linear optics: P = ε₀χ⁽¹⁾E (superposition holds). At high intensities this breaks down — P must be expanded as a power series; χ⁽²⁾, χ⁽³⁾… terms generate new frequencies.", math:"P = ε₀(χ⁽¹⁾E + χ⁽²⁾E² + χ⁽³⁾E³ + …)" },
+  { topic:"NLO", src:"mock", color:"#F4C0D1", tc:"#5e1530",
+    q:"How does the P vs E curve look for a nonlinear material and what does it imply?",
+    a:"For a linear material P vs E is a straight line. For a nonlinear material it is <em>curved</em>. The curvature means the output polarisation is a distorted version of the input field — Fourier analysis of the distortion reveals new frequency components.", math:null },
+  { topic:"NLO", src:"both", color:"#F4C0D1", tc:"#5e1530",
+    q:"Explain the origin of SHG from the χ⁽²⁾ term.",
+    a:"The χ⁽²⁾E² term mixes the field with itself. Using cos²(ωt) = ½(1 + cos 2ωt), this drives polarisation at 2ω, which radiates light at twice the input frequency.", math:"cos²(ωt) → ½ + ½ cos(2ωt)" },
+  { topic:"NLO", src:"both", color:"#F4C0D1", tc:"#5e1530",
+    q:"What is phase matching and why is it essential for SHG?",
+    a:"Phase matching requires n(ω) = n(2ω) so that the fundamental and second harmonic travel at the same phase velocity, building up constructively throughout the crystal. Without it, contributions add destructively over the coherence length.", math:"n(ω) = n(2ω)" },
+  { topic:"NLO", src:"mock", color:"#F4C0D1", tc:"#5e1530",
+    q:"List four conditions needed for efficient SHG.",
+    a:"1. High input intensity (pulsed laser preferred). 2. Phase matching n(ω) = n(2ω). 3. Sufficient crystal length with low absorption at ω and 2ω. 4. Non-centrosymmetric crystal structure (χ⁽²⁾ = 0 for centrosymmetric materials). Plus correct polarisation alignment to crystal axes.", math:null },
+  { topic:"NLO", src:"mock", color:"#F4C0D1", tc:"#5e1530",
+    q:"How can the Kerr effect achieve optical bistability?",
+    a:"Place a Kerr medium (n = n₀ + n₂I) inside a <strong>Fabry-Pérot cavity.</strong> The intensity-dependent refractive index shifts the cavity resonance. At high enough intensity the cavity can flip between low- and high-transmission states, giving the feedback and hysteresis needed for bistability.", math:"n = n₀ + n₂I" },
+  { topic:"NLO", src:"both", color:"#F4C0D1", tc:"#5e1530",
+    q:"How does a birefringent crystal like LBO achieve phase matching for SHG?",
+    a:"LBO is birefringent — ordinary and extraordinary indices differ. By tuning crystal angle or temperature, one finds a direction where n_o(ω) = n_e(2ω), satisfying the phase matching condition.", math:null }
+];
+
+let deck = [...CARDS];
+let idx = 0;
+let flipped = false;
+let scores = {};
+let activeFilter = "All";
+
+function topics() {
+  return ["All", ...new Set(CARDS.map(c => c.topic))];
+}
+
+function buildFilters() {
+  const row = document.getElementById("filters");
+  row.innerHTML = "";
+  topics().forEach(t => {
+    const count = t === "All" ? CARDS.length : CARDS.filter(c => c.topic === t).length;
+    const b = document.createElement("button");
+    b.className = "filter-btn" + (t === activeFilter ? " active" : "");
+    b.textContent = `${t} (${count})`;
+    b.onclick = () => { activeFilter = t; applyFilter(); };
+    row.appendChild(b);
+  });
+}
+
+function applyFilter() {
+  deck = activeFilter === "All" ? [...CARDS] : CARDS.filter(c => c.topic === activeFilter);
+  idx = 0; flipped = false;
+  document.getElementById("card").classList.remove("flipped");
+  buildFilters();
+  render();
+}
+
+function render() {
+  const c = deck[idx];
+
+  // front
+  const fp = document.getElementById("frontPill");
+  fp.textContent = c.topic;
+  fp.style.background = c.color;
+  fp.style.color = c.tc;
+  document.getElementById("qText").textContent = c.q;
+
+  const srcMap = { mock:"★ mock exam", both:"past paper + mock", "past paper":"past paper" };
+  document.getElementById("srcTag").textContent = srcMap[c.src] || c.src;
+
+  // back
+  const bp = document.getElementById("backPill");
+  bp.textContent = c.topic;
+  bp.style.background = c.color;
+  bp.style.color = c.tc;
+
+  let html = `<p class="a-text">${c.a}</p>`;
+  if (c.math) html += `<div class="math-block">${c.math}</div>`;
+  document.getElementById("aContent").innerHTML = html;
+
+  // progress
+  const pct = ((idx + 1) / deck.length) * 100;
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("progText").textContent = `${idx + 1} / ${deck.length}`;
+  document.getElementById("totalCount").textContent = `${deck.length} cards`;
+
+  document.getElementById("flipHint").style.display = flipped ? "none" : "block";
+  document.getElementById("resultRow").style.display = flipped ? "flex" : "none";
+
+  document.getElementById("prevBtn").disabled = idx === 0;
+  document.getElementById("nextBtn").disabled = idx === deck.length - 1;
+
+  updateScores();
+}
+
+function flipCard() {
+  flipped = !flipped;
+  document.getElementById("card").classList.toggle("flipped", flipped);
+  document.getElementById("flipHint").style.display = flipped ? "none" : "block";
+  document.getElementById("resultRow").style.display = flipped ? "flex" : "none";
+}
+
+function nextCard() { if (idx < deck.length - 1) { idx++; reset(); } }
+function prevCard() { if (idx > 0)                { idx--; reset(); } }
+
+function reset() {
+  flipped = false;
+  document.getElementById("card").classList.remove("flipped");
+  render();
+}
+
+function shuffleCards() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  idx = 0; reset();
+}
+
+function markCard(got) {
+  scores[deck[idx].q] = got;
+  updateScores();
+  if (idx < deck.length - 1) { idx++; reset(); }
+}
+
+function updateScores() {
+  const vals = Object.values(scores);
+  document.getElementById("gotCount").textContent   = `✓ ${vals.filter(Boolean).length} got it`;
+  document.getElementById("againCount").textContent = `✗ ${vals.filter(v => !v).length} again`;
+}
+
+// keyboard nav
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") nextCard();
+  if (e.key === "ArrowLeft")  prevCard();
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipCard(); }
+});
+
+buildFilters();
+render();
+</script>
+</body>
+</html>
